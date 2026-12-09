@@ -69,7 +69,7 @@ function lerDados() {
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     var d = JSON.parse(new TextDecoder().decode(bytes));
     return { w: Number(d.w) || 30, h: Number(d.h) || 20, etiquetas: (d.etiquetas || []).map(function (e) {
-      return { tipo: String(e.tipo || 'item'), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || '') };
+      return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || '') };
     }) };
   } catch (e) { return null; }
 }
@@ -83,11 +83,21 @@ function desenhar(cv, e, larguraMm, alturaMm) {
   cv.width = W; cv.height = H;
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#000'; ctx.textBaseline = 'top';
   if (e.tipo === 'sintomas') { desenharSintomas(ctx, e, W, H, m); binarizar(ctx, W, H); return; }
-  var compacta = H <= 20 * PX_MM, y = Math.round(m * 0.75);
+  var compacta = H <= 20 * PX_MM, y = Math.round(m * 0.75), larguraNome = W - 2 * m, baseNum = 0;
+  // número do item na compra (o mesmo que o operador escreveu no item ao testar), em destaque no canto
+  if (e.num) {
+    var tNum = Math.round(H * 0.16), topo = Math.round(m * 0.5);
+    ctx.font = 'bold ' + tNum + 'px Arial';
+    var bw = Math.round(ctx.measureText(e.num).width + tNum * 0.6), bh = Math.round(tNum * 1.15);
+    ctx.fillRect(W - m - bw, topo, bw, bh);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(e.num, W - m - bw / 2, topo + Math.round(tNum * 0.1));
+    ctx.fillStyle = '#000'; ctx.textAlign = 'left';
+    larguraNome -= bw + 4; baseNum = topo + bh + 2;
+  }
   var tNome = Math.round(H * (compacta ? 0.1 : 0.095));
   ctx.font = 'bold ' + tNome + 'px Arial';
   var nome = e.nome + (e.plataforma && e.nome.indexOf(e.plataforma) < 0 ? ' · ' + e.plataforma : '');
-  y = linhas(ctx, nome, m, y, W - 2 * m, compacta ? 1 : 2, Math.round(tNome * 1.15));
+  y = Math.max(baseNum, linhas(ctx, nome, m, y, larguraNome, compacta ? 1 : 2, Math.round(tNome * 1.15)));
   // largura da barra: 2 pontos (0,25 mm) quando cabe; senão 1
   var cod = document.createElement('canvas'), alturaBarra = Math.round(H * (compacta ? 0.36 : 0.32));
   try {
@@ -109,7 +119,7 @@ function desenhar(cv, e, larguraMm, alturaMm) {
 function desenharSintomas(ctx, e, W, H, m) {
   var tCab = Math.round(H * 0.13), y = Math.round(m * 0.75), larg = W - 2 * m;
   ctx.font = 'bold ' + tCab + 'px monospace';
-  ctx.fillText('⚠ ' + e.codigo, m, y); y += Math.round(tCab * 1.15);
+  ctx.fillText('⚠ ' + (e.num ? e.num + ' · ' : '') + e.codigo, m, y); y += Math.round(tCab * 1.15);
   ctx.fillRect(m, y, larg, 2); y += 5;
   var resta = H - y - 2, t = Math.round(H * 0.13), minimo = Math.round(H * 0.06);
   for (; t > minimo; t--) { ctx.font = t + 'px Arial'; if (contarLinhas(ctx, e.sintomas, larg) * t * 1.1 <= resta) break; }
@@ -146,7 +156,7 @@ function cortar(ctx, t, largura) {
 function montarLista() {
   if (!DADOS || !DADOS.etiquetas.length) return;
   el('lista').innerHTML = DADOS.etiquetas.map(function (e, k) {
-    return '<div class="etq"><canvas id="etq-' + k + '"></canvas><div class="linha"><span class="mono">' + esc(e.codigo) + (e.tipo === 'sintomas' ? ' · sintomas' : '') + '</span>' +
+    return '<div class="etq"><canvas id="etq-' + k + '"></canvas><div class="linha"><span class="mono">' + (e.num ? 'nº ' + esc(e.num) + ' · ' : '') + esc(e.codigo) + (e.tipo === 'sintomas' ? ' · sintomas' : '') + '</span>' +
       '<button id="bt-' + k + '" onclick="imprimirUma(' + k + ')" disabled>🖨️ Imprimir</button></div></div>';
   }).join('');
   DADOS.etiquetas.forEach(function (e, k) { desenhar(el('etq-' + k), e, DADOS.w, DADOS.h); });
