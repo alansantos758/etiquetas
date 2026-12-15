@@ -34,6 +34,7 @@
 <body>
 <main>
   <h1>🏷️ Etiquetas Niimbot</h1>
+  <div id="modo-auto" class="card" hidden><b>⚡ Modo automático</b> — as etiquetas que o app de Compras mandar saem sozinhas. Conecte a impressora e deixe esta aba aberta.</div>
 
   <div class="card">
     <div class="linha">
@@ -67,11 +68,13 @@ function lerDados() {
     var b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
     var bin = atob(b64), bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    var d = JSON.parse(new TextDecoder().decode(bytes));
-    return { w: Number(d.w) || 30, h: Number(d.h) || 20, etiquetas: (d.etiquetas || []).map(function (e) {
-      return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || ''), placa: String(e.placa || '') };
-    }) };
+    return normalizar(JSON.parse(new TextDecoder().decode(bytes)));
   } catch (e) { return null; }
+}
+function normalizar(d) {
+  return { w: Number(d.w) || 30, h: Number(d.h) || 20, etiquetas: (d.etiquetas || []).map(function (e) {
+    return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || ''), placa: String(e.placa || '') };
+  }) };
 }
 
 function el(id) { return document.getElementById(id); }
@@ -189,9 +192,37 @@ async function conectar(tipo) {
     var modelo = (cliente.getModelMetadata() || {}).model || '?';
     estado('Conectada: ' + (info.deviceName || modelo) + ' (' + modelo + ')', 'ok');
     habilitar(true);
+    imprimirPendentes();
   } catch (e) { cliente = null; habilitar(false); estado('Não conectou: ' + e.message, 'erro'); }
 }
 async function desconectar() { if (cliente) await cliente.disconnect(); }
+
+/* ── modo automático (#auto=1): o app de Compras manda etiquetas (postMessage ou novo #d=) e elas saem sozinhas ── */
+var AUTO = /[#&]auto=1/.test(location.hash), PENDENTES = [], FILA = Promise.resolve();
+// Só aceita mensagens do app de Compras (Apps Script roda em *.googleusercontent.com)
+function origemConfiavel(o) { return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.googleusercontent\.com$/.test(o) || o === 'https://script.google.com'; }
+function receberAuto(d) {
+  if (!d || !d.etiquetas.length) return;
+  if (!DADOS) DADOS = { w: d.w, h: d.h, etiquetas: [] };
+  var ini = DADOS.etiquetas.length, novos = d.etiquetas.map(function (e, k) { return ini + k; });
+  DADOS.etiquetas = DADOS.etiquetas.concat(d.etiquetas);
+  montarLista(); habilitar(!!cliente);
+  if (cliente) enfileirar(novos);
+  else { PENDENTES = PENDENTES.concat(novos); estado('Conecte a impressora: ' + PENDENTES.length + ' etiqueta(s) esperando', 'erro'); }
+}
+function enfileirar(indices) { FILA = FILA.then(function () { return imprimir(indices); }).catch(function () {}); }
+function imprimirPendentes() { if (cliente && PENDENTES.length) enfileirar(PENDENTES.splice(0)); }
+window.addEventListener('message', function (ev) {
+  if (!origemConfiavel(ev.origin) || !ev.data || ev.data.etq !== 'imprimir') return;
+  if (!AUTO) { AUTO = true; el('modo-auto').hidden = false; }
+  receberAuto(normalizar(ev.data));
+});
+// window.open com o mesmo nome de aba só troca o endereço (#d=): a página não recarrega e a impressora segue conectada
+window.addEventListener('hashchange', function () {
+  if (!/[#&]auto=1/.test(location.hash)) return;
+  AUTO = true; el('modo-auto').hidden = false;
+  receberAuto(lerDados());
+});
 
 async function imprimir(indices) {
   if (!cliente) return;
@@ -228,7 +259,11 @@ try {
 } catch (e) { /* sem armazenamento: usa o padrão */ }
 el('densidade').addEventListener('change', function () { try { localStorage.setItem('etq-pref', JSON.stringify({ densidade: el('densidade').value })); } catch (e) {} });
 
-montarLista();
+if (AUTO) {
+  el('modo-auto').hidden = false;
+  var inicial = DADOS; DADOS = null;
+  receberAuto(inicial);   // etiqueta que veio na abertura da aba: sai assim que conectar
+} else montarLista();
 </script>
 </body>
 </html>
