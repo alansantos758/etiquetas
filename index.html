@@ -99,10 +99,17 @@ function desenhar(cv, e, larguraMm, alturaMm) {
   }
   var tNome = Math.round(H * (compacta ? 0.1 : 0.095));
   ctx.font = 'bold ' + tNome + 'px Arial';
-  var nome = e.nome + (e.plataforma && e.nome.indexOf(e.plataforma) < 0 ? ' · ' + e.plataforma : '');
-  y = Math.max(baseNum, linhas(ctx, nome, m, y, larguraNome, compacta ? 1 : 2, Math.round(tNome * 1.15)));
+  if (e.tipo === 'jogo') {
+    // jogo (SKU para colar na caixa): nome e, numa linha própria que nunca é cortada, a plataforma
+    y = linhas(ctx, e.nome, m, y, larguraNome, compacta ? 1 : 2, Math.round(tNome * 1.15));
+    ctx.textAlign = 'center'; ctx.fillText(cortar(ctx, e.plataforma, W - 2 * m), W / 2, y); ctx.textAlign = 'left';
+    y = Math.max(baseNum, y + Math.round(tNome * 1.15));
+  } else {
+    var nome = e.nome + (e.plataforma && e.nome.indexOf(e.plataforma) < 0 ? ' · ' + e.plataforma : '');
+    y = Math.max(baseNum, linhas(ctx, nome, m, y, larguraNome, compacta ? 1 : 2, Math.round(tNome * 1.15)));
+  }
   // largura da barra: 2 pontos (0,25 mm) quando cabe; senão 1
-  var cod = document.createElement('canvas'), alturaBarra = Math.round(H * (compacta ? 0.36 : 0.32));
+  var cod = document.createElement('canvas'), alturaBarra = Math.round(H * (e.tipo === 'jogo' ? (compacta ? 0.3 : 0.28) : (compacta ? 0.36 : 0.32)));
   try {
     JsBarcode(cod, e.codigo, { format: 'CODE128', displayValue: false, margin: 0, height: alturaBarra, width: 2 });
     if (cod.width > W - 2 * m) JsBarcode(cod, e.codigo, { format: 'CODE128', displayValue: false, margin: 0, height: alturaBarra, width: 1 });
