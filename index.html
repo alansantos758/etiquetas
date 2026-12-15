@@ -55,7 +55,7 @@
 </main>
 
 <script>
-/* ── dados vindos do app: #d=<JSON em base64url> {w, h, etiquetas:[{codigo, nome, plataforma, sintomas}]} ── */
+/* ── dados vindos do app: #d=<JSON em base64url> {w, h, etiquetas:[{codigo, nome, plataforma, sintomas, placa}]} ── */
 var DADOS = lerDados();
 var PX_MM = 8; // 203 dpi
 var cliente = null;
@@ -69,7 +69,7 @@ function lerDados() {
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     var d = JSON.parse(new TextDecoder().decode(bytes));
     return { w: Number(d.w) || 30, h: Number(d.h) || 20, etiquetas: (d.etiquetas || []).map(function (e) {
-      return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || '') };
+      return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || ''), placa: String(e.placa || '') };
     }) };
   } catch (e) { return null; }
 }
@@ -108,6 +108,12 @@ function desenhar(cv, e, larguraMm, alturaMm) {
   var tCod = Math.round(H * (compacta ? 0.11 : 0.1));
   ctx.font = 'bold ' + tCod + 'px monospace'; ctx.textAlign = 'center';
   ctx.fillText(e.codigo, W / 2, y); ctx.textAlign = 'left'; y += Math.round(tCod * 1.1);
+  // placa do controle lida no teste (ex.: JDM-040), pedido de 15/12/2026
+  if (e.placa) {
+    var tP = Math.round(H * (compacta ? 0.1 : 0.09));
+    ctx.font = 'bold ' + tP + 'px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('Placa ' + e.placa, W / 2, y); ctx.textAlign = 'left'; y += Math.round(tP * 1.15);
+  }
   if (e.sintomas) {
     var tS = Math.round(H * (compacta ? 0.085 : 0.075));
     ctx.font = tS + 'px Arial';
