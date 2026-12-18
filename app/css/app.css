@@ -11,6 +11,7 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.4 
 .op-nav a { border-radius: 5px; color: #e6e6e6; padding: 7px 10px; text-decoration: none; white-space: nowrap; }
 .op-nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
 .op-nav a[aria-current="page"] { background: #177a8f; color: #fff; }
+.op-nav-traco { align-self: stretch; border-left: 1px solid #555; margin: 7px 6px; }
 
 .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 16px 6px; max-width: 1400px; margin: 0 auto; }
 h1 { font-size: 20px; margin: 0; }
