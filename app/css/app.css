@@ -113,3 +113,5 @@ canvas.etiqueta { background: #fff; border: 1px dashed #9aa0a6; image-rendering:
   .modelos-layout { grid-template-columns: 1fr; }
   .painel-imprimir { position: static; }
 }
+.barra-impressora .rolo { flex-direction: row; align-items: center; gap: 6px; margin: 0 0 0 8px; }
+.barra-impressora .rolo select { font-weight: 600; }

@@ -44,12 +44,13 @@
       <span id="estado" class="estado">Impressora não conectada</span>
     </div>
     <div class="linha" style="margin-top:10px">
+      <label><b>Rolo</b> <select id="rolo" onchange="trocarRolo(this.value)"><option value="">o do app</option><option value="30x20">30 × 20 mm</option><option value="50x30">50 × 30 mm</option></select></label>
       <label>Densidade <select id="densidade"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
       <label>Cópias <select id="copias"><option selected>1</option><option>2</option><option>3</option></select></label>
       <button class="pri" id="bt-todas" onclick="imprimirTodas()" disabled>🖨️ Imprimir todas</button>
     </div>
     <progress id="progresso" value="0" max="100" hidden></progress>
-    <p class="dica">Chrome ou Edge no computador. Na primeira vez, escolha a impressora na janela do navegador (Bluetooth: nome começando com "B1"; USB: a porta da impressora). Etiqueta com espaçamento (gap).</p>
+    <p class="dica">Chrome ou Edge no computador. Na primeira vez, escolha a impressora na janela do navegador (Bluetooth: nome começando com "B1"; USB: a porta da impressora). Etiqueta com espaçamento (gap). <b>Rolo</b>: escolha o que está na impressora (fica guardado neste computador); no de 50 mm a B1 imprime 48 mm úteis.</p>
   </div>
 
   <div class="card"><div id="lista" class="grade"><p class="vazio">Nenhuma etiqueta recebida. Abra esta página pelo botão "🏷️ Etiquetas" do app de Compras.</p></div></div>
@@ -57,8 +58,12 @@
 
 <script>
 /* ── dados vindos do app: #d=<JSON em base64url> {w, h, etiquetas:[{codigo, nome, plataforma, sintomas, placa}]} ── */
-var DADOS = lerDados();
+var DADOS = null; // lido logo abaixo, depois de ROLOS
 var PX_MM = 8; // 203 dpi
+var LARGURA_MAX_MM = 48; // a B1 imprime no máximo 48 mm (384 pontos): rolo de 50 mm usa 48 de área útil
+// rolo escolhido neste computador (vale para todos os apps que imprimem por esta página); "" = o tamanho que o app mandou
+var ROLOS = { "30x20": { w: 30, h: 20 }, "50x30": { w: 50, h: 30 } };
+DADOS = lerDados();
 var cliente = null;
 
 function lerDados() {
@@ -71,8 +76,19 @@ function lerDados() {
     return normalizar(JSON.parse(new TextDecoder().decode(bytes)));
   } catch (e) { return null; }
 }
+function preferencias() { try { return JSON.parse(localStorage.getItem('etq-pref') || '{}'); } catch (e) { return {}; } }
+function guardarPreferencia(chave, valor) { try { var p = preferencias(); p[chave] = valor; localStorage.setItem('etq-pref', JSON.stringify(p)); } catch (e) {} }
+/** Tamanho final: o rolo escolhido aqui, senão o que o app mandou. */
+function tamanho(d) { var r = ROLOS[preferencias().rolo]; return r ? { w: r.w, h: r.h } : { w: Number(d.w) || 30, h: Number(d.h) || 20 }; }
+function trocarRolo(v) {
+  guardarPreferencia('rolo', v);
+  if (!DADOS) return;
+  var t = tamanho(DADOS.original || DADOS); DADOS.w = t.w; DADOS.h = t.h;
+  montarLista(); habilitar(!!cliente);
+}
 function normalizar(d) {
-  return { w: Number(d.w) || 30, h: Number(d.h) || 20, etiquetas: (d.etiquetas || []).map(function (e) {
+  var t = tamanho(d);
+  return { w: t.w, h: t.h, original: { w: Number(d.w) || 30, h: Number(d.h) || 20 }, etiquetas: (d.etiquetas || []).map(function (e) {
     return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || ''), placa: String(e.placa || '') };
   }) };
 }
@@ -82,7 +98,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 
 /* ── desenho: 8 pontos/mm; nome, código de barras Code128, código e sintomas ── */
 function desenhar(cv, e, larguraMm, alturaMm) {
-  var W = larguraMm * PX_MM, H = alturaMm * PX_MM, m = PX_MM, ctx = cv.getContext('2d');
+  var W = Math.min(larguraMm, LARGURA_MAX_MM) * PX_MM, H = alturaMm * PX_MM, m = PX_MM, ctx = cv.getContext('2d');
   cv.width = W; cv.height = H;
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#000'; ctx.textBaseline = 'top';
   if (e.tipo === 'sintomas') { desenharSintomas(ctx, e, W, H, m); binarizar(ctx, W, H); return; }
@@ -97,7 +113,7 @@ function desenhar(cv, e, larguraMm, alturaMm) {
     ctx.fillStyle = '#000'; ctx.textAlign = 'left';
     larguraNome -= bw + 4; baseNum = topo + bh + 2;
   }
-  var tNome = Math.round(H * (compacta ? 0.1 : 0.095));
+  var tNome = Math.round(H * (compacta ? 0.1 : 0.12));
   ctx.font = 'bold ' + tNome + 'px Arial';
   if (e.tipo === 'jogo') {
     // jogo (SKU para colar na caixa): nome e, numa linha própria que nunca é cortada, a plataforma
@@ -109,23 +125,23 @@ function desenhar(cv, e, larguraMm, alturaMm) {
     y = Math.max(baseNum, linhas(ctx, nome, m, y, larguraNome, compacta ? 1 : 2, Math.round(tNome * 1.15)));
   }
   // largura da barra: 2 pontos (0,25 mm) quando cabe; senão 1
-  var cod = document.createElement('canvas'), alturaBarra = Math.round(H * (e.tipo === 'jogo' ? (compacta ? 0.3 : 0.28) : (compacta ? 0.36 : 0.32)));
+  var cod = document.createElement('canvas'), alturaBarra = Math.round(H * (e.tipo === 'jogo' ? (compacta ? 0.3 : 0.3) : (compacta ? 0.36 : 0.34)));
   try {
     JsBarcode(cod, e.codigo, { format: 'CODE128', displayValue: false, margin: 0, height: alturaBarra, width: 2 });
     if (cod.width > W - 2 * m) JsBarcode(cod, e.codigo, { format: 'CODE128', displayValue: false, margin: 0, height: alturaBarra, width: 1 });
   } catch (x) { cod = null; }
   if (cod) { ctx.drawImage(cod, Math.round((W - cod.width) / 2), y + 2); y += cod.height + 4; }
-  var tCod = Math.round(H * (compacta ? 0.11 : 0.1));
+  var tCod = Math.round(H * (compacta ? 0.11 : 0.115));
   ctx.font = 'bold ' + tCod + 'px monospace'; ctx.textAlign = 'center';
   ctx.fillText(e.codigo, W / 2, y); ctx.textAlign = 'left'; y += Math.round(tCod * 1.1);
   // placa do controle lida no teste (ex.: JDM-040), pedido de 15/12/2026
   if (e.placa) {
-    var tP = Math.round(H * (compacta ? 0.1 : 0.09));
+    var tP = Math.round(H * (compacta ? 0.1 : 0.1));
     ctx.font = 'bold ' + tP + 'px Arial'; ctx.textAlign = 'center';
     ctx.fillText('Placa ' + e.placa, W / 2, y); ctx.textAlign = 'left'; y += Math.round(tP * 1.15);
   }
   if (e.sintomas) {
-    var tS = Math.round(H * (compacta ? 0.085 : 0.075));
+    var tS = Math.round(H * (compacta ? 0.085 : 0.09));
     ctx.font = tS + 'px Arial';
     linhas(ctx, '⚠ ' + e.sintomas, m, y, W - 2 * m, Math.max(1, Math.floor((H - y - 2) / (tS * 1.1))), Math.round(tS * 1.1));
   }
@@ -210,7 +226,7 @@ var AUTO = /[#&]auto=1/.test(location.hash), PENDENTES = [], FILA = Promise.reso
 function origemConfiavel(o) { return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.googleusercontent\.com$/.test(o) || o === 'https://script.google.com'; }
 function receberAuto(d) {
   if (!d || !d.etiquetas.length) return;
-  if (!DADOS) DADOS = { w: d.w, h: d.h, etiquetas: [] };
+  if (!DADOS) DADOS = { w: d.w, h: d.h, original: d.original, etiquetas: [] };
   var ini = DADOS.etiquetas.length, novos = d.etiquetas.map(function (e, k) { return ini + k; });
   DADOS.etiquetas = DADOS.etiquetas.concat(d.etiquetas);
   montarLista(); habilitar(!!cliente);
@@ -260,11 +276,10 @@ function imprimirTodas() { imprimir(DADOS.etiquetas.map(function (e, k) { return
 function imprimirUma(k) { imprimir([k]); }
 
 /* preferências deste computador */
-try {
-  var pref = JSON.parse(localStorage.getItem('etq-pref') || '{}');
-  if (pref.densidade) el('densidade').value = pref.densidade;
-} catch (e) { /* sem armazenamento: usa o padrão */ }
-el('densidade').addEventListener('change', function () { try { localStorage.setItem('etq-pref', JSON.stringify({ densidade: el('densidade').value })); } catch (e) {} });
+var pref = preferencias();
+if (pref.densidade) el('densidade').value = pref.densidade;
+el('rolo').value = ROLOS[pref.rolo] ? pref.rolo : '';
+el('densidade').addEventListener('change', function () { guardarPreferencia('densidade', el('densidade').value); });
 
 if (AUTO) {
   el('modo-auto').hidden = false;

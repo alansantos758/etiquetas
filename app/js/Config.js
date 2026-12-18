@@ -26,6 +26,13 @@ export const CONFIG = Object.freeze({
   PREVIA_LOTE_MAXIMA: 60,
   PASSO_GRADE_MM: 0.5,
 
+  // Rolos da barra do topo. 50×30: a B1 imprime só 48 mm de largura, então a área útil é 48×30 (centralizada).
+  ROLOS: Object.freeze([
+    { id: "30x20", rotulo: "30 × 20 mm", largura: 30, altura: 20 },
+    { id: "50x30", rotulo: "50 × 30 mm", largura: 48, altura: 30 },
+    { id: "modelo", rotulo: "Tamanho de cada modelo" },
+  ]),
+
   CONFIGURACAO_PADRAO: Object.freeze({
     densidade: 3,
     tipoEtiqueta: "WithGaps",
@@ -36,6 +43,7 @@ export const CONFIG = Object.freeze({
     tamanhoBloco: 50,
     confirmarAcima: 20,
     tamanhos: "30x20, 40x30, 50x30, 50x15",
+    rolo: "30x20",
     tema: "auto",
   }),
 

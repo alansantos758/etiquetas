@@ -7,7 +7,8 @@
 import { Dom } from "./Dom.js";
 
 export class MiniaturaEtiqueta {
-  constructor(renderizador, configuracoes) {
+  constructor(renderizador, configuracoes, ajusteRolo) {
+    this._ajusteRolo = ajusteRolo;
     this._renderizador = renderizador;
     this._configuracoes = configuracoes;
   }
@@ -19,10 +20,13 @@ export class MiniaturaEtiqueta {
     return { canvas, avisos };
   }
 
-  desenhar(canvas, modelo, dados, pxPorMmNaTela = 5) {
+  desenhar(canvas, original, dados, pxPorMmNaTela = 5) {
+    const modelo = this._ajusteRolo ? this._ajusteRolo.ajustar(original) : original;   // prévia igual ao que sai no rolo
     const avisos = this._renderizador.renderizar(canvas, modelo, dados, { limiar: Number(this._configuracoes.obter().limiarPretoBranco) || 150 });
+    // cabe no cartão mesmo num rolo maior (a proporção vem do próprio canvas)
     canvas.style.width = `${modelo.largura * pxPorMmNaTela}px`;
-    canvas.style.height = `${modelo.altura * pxPorMmNaTela}px`;
+    canvas.style.maxWidth = "100%";
+    canvas.style.height = "auto";
     return avisos;
   }
 }

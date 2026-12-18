@@ -27,6 +27,12 @@ export class Abas {
     this.mostrar(this._defs.some(d => d.id === ultima) ? ultima : this._defs[0].id);
   }
 
+  /** Redesenha a tela aberta (ex.: trocou o rolo e as prévias mudam). */
+  atualizar() {
+    const aberta = this._defs.find(d => !this._secoes[d.id].hidden);
+    if (aberta && aberta.tela.aoMostrar) aberta.tela.aoMostrar();
+  }
+
   mostrar(id) {
     this._defs.forEach(d => {
       const ativa = d.id === id;

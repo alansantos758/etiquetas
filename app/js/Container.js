@@ -9,6 +9,7 @@ import { CONFIG } from "./Config.js";
 import { CamposModelo } from "./dominio/CamposModelo.js";
 import { ModeloFabrica } from "./dominio/ModeloFabrica.js";
 import { ModelosPadrao } from "./dominio/ModelosPadrao.js";
+import { AjusteRolo } from "./dominio/AjusteRolo.js";
 import { ArmazenamentoLocal } from "./repositorios/ArmazenamentoLocal.js";
 import { ModeloRepository } from "./repositorios/ModeloRepository.js";
 import { ConfiguracaoRepository } from "./repositorios/ConfiguracaoRepository.js";
@@ -58,10 +59,11 @@ export class Container {
     }, campos, CONFIG.PONTOS_POR_MM, CONFIG.LARGURA_MAXIMA_IMPRESSAO_MM);
 
     const impressora = new ImpressoraNiimbot(bibliotecas.niimbluelib);
-    const impressaoService = new ImpressaoService(impressora, renderizador, configuracoes, historico);
+    const ajusteRolo = new AjusteRolo(fabrica, CONFIG.ROLOS, configuracoes);
+    const impressaoService = new ImpressaoService(impressora, renderizador, configuracoes, historico, ajusteRolo);
     const avisos = new Avisos(document.getElementById("avisos"));
     const controleImpressao = new ControleImpressao(impressaoService, impressora, configuracoes, avisos);
-    const miniatura = new MiniaturaEtiqueta(renderizador, configuracoes);
+    const miniatura = new MiniaturaEtiqueta(renderizador, configuracoes, ajusteRolo);
 
     // ações entre telas (resolvidas depois que as telas existem)
     let abas, telaEditor, telaLote, telaModelos;
@@ -94,7 +96,7 @@ export class Container {
       iniciar() {
         aplicarTema(configuracoes.obter().tema);
         new NavegacaoApps(CONFIG.NAVEGACAO, armazenamento, CONFIG.CHAVES.GESTOR).montar(document.getElementById("nav"));
-        new BarraImpressora(impressora, configuracoes, avisos).montar(document.getElementById("impressora"));
+        new BarraImpressora(impressora, configuracoes, avisos, ajusteRolo, () => abas.atualizar()).montar(document.getElementById("impressora"));
         controleImpressao.montar(document.getElementById("progresso"));
         abas.montar(document.getElementById("abas"), document.getElementById("conteudo"));
       },

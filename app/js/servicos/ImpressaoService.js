@@ -6,7 +6,8 @@
 // ============================================================
 
 export class ImpressaoService {
-  constructor(impressora, renderizador, configuracoes, historico, criarCanvas = () => document.createElement("canvas")) {
+  constructor(impressora, renderizador, configuracoes, historico, ajusteRolo, criarCanvas = () => document.createElement("canvas")) {
+    this._ajusteRolo = ajusteRolo;
     this._impressora = impressora;
     this._renderizador = renderizador;
     this._configuracoes = configuracoes;
@@ -24,7 +25,8 @@ export class ImpressaoService {
    * @param {(feitas:number, total:number) => void} aoProgresso
    * @returns {Promise<{impressas:number, total:number, cancelado:boolean}>}
    */
-  async imprimir(modelo, linhas, aoProgresso = () => {}) {
+  async imprimir(original, linhas, aoProgresso = () => {}) {
+    const modelo = this._ajusteRolo ? this._ajusteRolo.ajustar(original) : original;   // no tamanho do rolo da impressora
     if (this.ocupada) throw new Error("Já existe uma impressão em andamento");
     if (!this._impressora.conectada) throw new Error("Conecte a impressora primeiro");
     const validas = linhas.map(l => ({ dados: l.dados || {}, copias: Math.max(1, Math.min(99, Number(l.copias) || 1)) }));
