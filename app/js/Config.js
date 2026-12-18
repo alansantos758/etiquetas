@@ -1,0 +1,63 @@
+// ============================================================
+// Config.js
+// Configuração central do app Etiquetas Niimbot: resolução da
+// impressora, chaves do armazenamento local, valores padrão das
+// configurações e links do menu de navegação entre os apps.
+// ============================================================
+
+export const CONFIG = Object.freeze({
+  TITULO: "Etiquetas Niimbot",
+  VERSAO: "1.0.0",
+
+  // Niimbot B1: 203 dpi = 8 pontos por mm; a cabeça imprime no máximo 48 mm (384 pontos)
+  PONTOS_POR_MM: 8,
+  LARGURA_MAXIMA_IMPRESSAO_MM: 48,
+
+  // Armazenamento local (por computador). O backup em JSON leva tudo para outro PC.
+  CHAVES: {
+    MODELOS: "etq-app-modelos",
+    CONFIGURACAO: "etq-app-config",
+    HISTORICO: "etq-app-historico",
+    LOTE: "etq-app-lote",
+  },
+
+  HISTORICO_MAXIMO: 100,
+  PREVIA_LOTE_MAXIMA: 60,
+  PASSO_GRADE_MM: 0.5,
+
+  CONFIGURACAO_PADRAO: Object.freeze({
+    densidade: 3,
+    tipoEtiqueta: "WithGaps",
+    conexao: "bluetooth",
+    deslocamentoXmm: 0,
+    deslocamentoYmm: 0,
+    limiarPretoBranco: 150,
+    tamanhoBloco: 50,
+    confirmarAcima: 20,
+    tamanhos: "30x20, 40x30, 50x30, 50x15",
+    tema: "auto",
+  }),
+
+  TIPOS_ETIQUETA: [
+    { id: "WithGaps", rotulo: "Com espaçamento (gap) — padrão" },
+    { id: "Black", rotulo: "Marca preta no verso" },
+    { id: "Continuous", rotulo: "Contínua (sem gap)" },
+    { id: "Transparent", rotulo: "Transparente" },
+  ],
+
+  // Menu entre os apps: mesmos links da barra NavegacaoOperador.html dos apps Apps Script.
+  // O código da sessão do operador (?op=) chega no link e é repassado para os outros apps.
+  NAVEGACAO: {
+    PARAMETRO_SESSAO: "op",
+    ATUAL: "etiquetas",
+    LINKS: [
+      { id: "inicio", rotulo: "Início", url: "https://script.google.com/macros/s/AKfycbwPZiOGaTBfYhFGsjVXDxjz9NinHB97qtPQikFG6VWIKjxGtaaYyGbUPIOFrL-klQZx/exec" },
+      { id: "envios", rotulo: "Vendas", url: "https://script.google.com/macros/s/AKfycby35jnWGoi7j3z0EjDlmQgZs496DjIeLRNuQIguIC7mHwHGFru8CYMlPyqYIBALF1U19Q/exec?atividade=envios" },
+      { id: "limpeza", rotulo: "Limpeza", url: "https://script.google.com/macros/s/AKfycbwF9fRKabnIy0PUU5oQIObvgQWo61fIScU47jqOyH5uUt7bfsKj2JXWNkP3IMQU_lz1mA/exec?atividade=limpeza" },
+      { id: "conciliacao", rotulo: "Conciliação", url: "https://script.google.com/macros/s/AKfycbwtKzAS5lcvbPK8bM9k8q7Pp3JPM1hMLmX-Lu-5glPpZ0phY-D5VYkv-rFn2ZvWjMC7/exec?atividade=conciliacao" },
+      { id: "mesa", rotulo: "Mesa in place", url: "https://script.google.com/macros/s/AKfycbwPZiOGaTBfYhFGsjVXDxjz9NinHB97qtPQikFG6VWIKjxGtaaYyGbUPIOFrL-klQZx/exec?atividade=mesa" },
+      { id: "manutencao", rotulo: "Manutenção", url: "https://script.google.com/macros/s/AKfycbzu9nYIoWnaiHTJnVTanHnxHTinzbjp1vD7furC9BJZfUlLRKAUBw-jwlDBxuFzHJpa/exec" },
+      { id: "etiquetas", rotulo: "Etiquetas", url: "https://alansantos758.github.io/etiquetas/app/" },
+    ],
+  },
+});
