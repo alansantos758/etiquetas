@@ -19,6 +19,7 @@ export const CONFIG = Object.freeze({
     CONFIGURACAO: "etq-app-config",
     HISTORICO: "etq-app-historico",
     LOTE: "etq-app-lote",
+    GESTOR: "etq-app-gestor",
   },
 
   HISTORICO_MAXIMO: 100,
@@ -49,6 +50,7 @@ export const CONFIG = Object.freeze({
   // O código da sessão do operador (?op=) chega no link e é repassado para os outros apps.
   NAVEGACAO: {
     PARAMETRO_SESSAO: "op",
+    PARAMETRO_GESTOR: "gestor",
     ATUAL: "etiquetas",
     LINKS: [
       { id: "inicio", rotulo: "Início", url: "https://script.google.com/macros/s/AKfycbwPZiOGaTBfYhFGsjVXDxjz9NinHB97qtPQikFG6VWIKjxGtaaYyGbUPIOFrL-klQZx/exec" },
@@ -59,12 +61,12 @@ export const CONFIG = Object.freeze({
       { id: "manutencao", rotulo: "Manutenção", url: "https://script.google.com/macros/s/AKfycbzu9nYIoWnaiHTJnVTanHnxHTinzbjp1vD7furC9BJZfUlLRKAUBw-jwlDBxuFzHJpa/exec" },
       { id: "estoque", rotulo: "Estoque", url: "https://script.google.com/macros/s/AKfycbxxpvxcCgFxYLybMqgcOm8gAitT7oplBLjFQlAiTX-X5ZzKkE1NtpqqfdKc1znlwC-_XA/exec" },
       { id: "etiquetas", rotulo: "Etiquetas", url: "https://alansantos758.github.io/etiquetas/app/" },
-      { traco: true }, // depois do traço: apps do gestor (cada app confere o acesso)
-      { id: "compras", rotulo: "Compras", url: "https://script.google.com/macros/s/AKfycbxKzEU-wA7d0xLB8vlFnjiw7bxmFUrevmepQOaPDgDE9IpmA_WVxansdQyjWMZ_LddB/exec" },
-      { id: "mmrg", rotulo: "MMRG", url: "https://script.google.com/macros/s/AKfycbwKItwC5PIy3arigJA0fylm_WzoRSHsBvWH_MwAEuWDX-FiatWsuBhpXqXimSRt5hvSgg/exec" },
-      { id: "gestor", rotulo: "CAPEX e OPEX", url: "https://script.google.com/macros/s/AKfycbw_k4KqIh1aw6fjgNh7g2KSNOA54EV0i75-8y7cjK61tqpQ9i5enhKAmngCvC2-afAlSw/exec" },
-      { id: "gargalo", rotulo: "Gargalo", url: "https://script.google.com/macros/s/AKfycbxvMGUEKk_Zjqu-jsXmNTI8RIKjc2jmzk0UsmTdnfDK_KxbdblArjsWUISPKZAtoTpB/exec" },
-      { id: "dashboard", rotulo: "Dashboard", url: "https://script.google.com/macros/s/AKfycbw29FNZz45TrhkDizngNH5r_sfp7kaLlrUcJ6QQ3UYnLvYd_cf6mLmh36BxQvJrlZP6Pw/exec" },
+      { traco: true, gestor: true }, // depois do traço: apps do gestor, só para o gestor (?gestor=1 vindo da barra dos apps)
+      { id: "compras", gestor: true, rotulo: "Compras", url: "https://script.google.com/macros/s/AKfycbxKzEU-wA7d0xLB8vlFnjiw7bxmFUrevmepQOaPDgDE9IpmA_WVxansdQyjWMZ_LddB/exec" },
+      { id: "mmrg", gestor: true, rotulo: "MMRG", url: "https://script.google.com/macros/s/AKfycbwKItwC5PIy3arigJA0fylm_WzoRSHsBvWH_MwAEuWDX-FiatWsuBhpXqXimSRt5hvSgg/exec" },
+      { id: "gestor", gestor: true, rotulo: "CAPEX e OPEX", url: "https://script.google.com/macros/s/AKfycbw_k4KqIh1aw6fjgNh7g2KSNOA54EV0i75-8y7cjK61tqpQ9i5enhKAmngCvC2-afAlSw/exec" },
+      { id: "gargalo", gestor: true, rotulo: "Gargalo", url: "https://script.google.com/macros/s/AKfycbxvMGUEKk_Zjqu-jsXmNTI8RIKjc2jmzk0UsmTdnfDK_KxbdblArjsWUISPKZAtoTpB/exec" },
+      { id: "dashboard", gestor: true, rotulo: "Dashboard", url: "https://script.google.com/macros/s/AKfycbw29FNZz45TrhkDizngNH5r_sfp7kaLlrUcJ6QQ3UYnLvYd_cf6mLmh36BxQvJrlZP6Pw/exec" },
     ],
   },
 });

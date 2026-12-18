@@ -93,7 +93,7 @@ export class Container {
     return {
       iniciar() {
         aplicarTema(configuracoes.obter().tema);
-        new NavegacaoApps(CONFIG.NAVEGACAO).montar(document.getElementById("nav"));
+        new NavegacaoApps(CONFIG.NAVEGACAO, armazenamento, CONFIG.CHAVES.GESTOR).montar(document.getElementById("nav"));
         new BarraImpressora(impressora, configuracoes, avisos).montar(document.getElementById("impressora"));
         controleImpressao.montar(document.getElementById("progresso"));
         abas.montar(document.getElementById("abas"), document.getElementById("conteudo"));
