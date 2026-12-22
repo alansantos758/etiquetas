@@ -132,8 +132,7 @@ function desenhar(cv, e, larguraMm, alturaMm) {
   } catch (x) { cod = null; }
   if (cod) { ctx.drawImage(cod, Math.round((W - cod.width) / 2), y + 2); y += cod.height + 4; }
   var tCod = Math.round(H * (compacta ? 0.11 : 0.115));
-  ctx.font = 'bold ' + tCod + 'px monospace'; ctx.textAlign = 'center';
-  ctx.fillText(e.codigo, W / 2, y); ctx.textAlign = 'left'; y += Math.round(tCod * 1.1);
+  y = linhaCodigoEData(ctx, e, W, m, y, tCod);
   // placa do controle lida no teste (ex.: JDM-040), pedido de 15/12/2026
   if (e.placa) {
     var tP = Math.round(H * (compacta ? 0.1 : 0.1));
@@ -147,11 +146,37 @@ function desenhar(cv, e, larguraMm, alturaMm) {
   }
   binarizar(ctx, W, H);
 }
+/* data de emissão (pedido do usuário, 22/12/2026: toda etiqueta de código de barras com a data em que foi impressa).
+   Quem chama pode mandar e.data; senão vale hoje, em dd/mm/aa. */
+function dataEmissao(e) {
+  if (e.data) return String(e.data);
+  var d = new Date(), dois = function (n) { return (n < 10 ? '0' : '') + n; };
+  return dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
+}
+/* linha do código escrito com a data à direita: código no centro se couber, senão à esquerda;
+   se nem assim couber, a data desce para uma linha própria */
+function linhaCodigoEData(ctx, e, W, m, y, tCod) {
+  var tD = Math.max(9, Math.round(tCod * 0.7)), data = dataEmissao(e), vao = 6;
+  ctx.font = 'bold ' + tCod + 'px monospace'; var lc = ctx.measureText(e.codigo).width;
+  ctx.font = tD + 'px Arial'; var ld = ctx.measureText(data).width;
+  var baseData = y + tCod - tD;
+  ctx.font = 'bold ' + tCod + 'px monospace';
+  if (W / 2 + lc / 2 + vao + ld <= W - m) { ctx.textAlign = 'center'; ctx.fillText(e.codigo, W / 2, y); }
+  else if (m + lc + vao + ld <= W - m) { ctx.textAlign = 'left'; ctx.fillText(e.codigo, m, y); }
+  else { ctx.textAlign = 'center'; ctx.fillText(e.codigo, W / 2, y); y += Math.round(tCod * 1.05); baseData = y; }
+  ctx.font = tD + 'px Arial'; ctx.textAlign = 'right'; ctx.fillText(data, W - m, baseData);
+  ctx.textAlign = 'left';
+  return Math.max(y + Math.round(tCod * 1.1), baseData + Math.round(tD * 1.15));
+}
 /* etiqueta própria dos sintomas: "⚠ código" no topo, traço e os sintomas na maior fonte que couber inteira */
 function desenharSintomas(ctx, e, W, H, m) {
   var tCab = Math.round(H * 0.13), y = Math.round(m * 0.75), larg = W - 2 * m;
   ctx.font = 'bold ' + tCab + 'px monospace';
-  ctx.fillText('⚠ ' + (e.num ? e.num + ' · ' : '') + e.codigo, m, y); y += Math.round(tCab * 1.15);
+  var cab = '⚠ ' + (e.num ? e.num + ' · ' : '') + e.codigo, larguraCab = ctx.measureText(cab).width;
+  ctx.fillText(cab, m, y);
+  var tD = Math.round(H * 0.08); ctx.font = tD + 'px Arial';
+  if (larguraCab + 6 + ctx.measureText(dataEmissao(e)).width <= larg) { ctx.textAlign = 'right'; ctx.fillText(dataEmissao(e), W - m, y + tCab - tD); ctx.textAlign = 'left'; }
+  y += Math.round(tCab * 1.15);
   ctx.fillRect(m, y, larg, 2); y += 5;
   var resta = H - y - 2, t = Math.round(H * 0.13), minimo = Math.round(H * 0.06);
   for (; t > minimo; t--) { ctx.font = t + 'px Arial'; if (contarLinhas(ctx, e.sintomas, larg) * t * 1.1 <= resta) break; }

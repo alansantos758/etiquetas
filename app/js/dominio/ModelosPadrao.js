@@ -15,8 +15,8 @@ const campo = (chave, rotulo, exemplo) => ({ chave, rotulo, exemplo });
 
 /** Faixa preta no topo com o título (padrão visual dos modelos de estoque). */
 const faixa = (texto, h = 5, fonte = 4.2, sempre = false) => T(texto, 0.5, 0.5, 29, h, { inverso: true, fonte, sempre });
-/** Código de barras + o código escrito embaixo. */
-const codigoComTexto = (y, h) => [C("{codigo}", 1.5, y, 27, h), T("{codigo}", 1, y + h + 0.4, 28, 19.6 - (y + h + 0.4), { fonte: 2.6, mono: true })];
+/** Código de barras + o código escrito embaixo, com a data de emissão (pedido do usuário, 22/12/2026). */
+const codigoComTexto = (y, h) => [C("{codigo}", 1.5, y, 27, h), T("{codigo} · {data}", 1, y + h + 0.4, 28, 19.6 - (y + h + 0.4), { fonte: 2.6, mono: true })];
 
 const MODELOS = [
   // ── Cabos e fontes ──
@@ -40,7 +40,7 @@ const MODELOS = [
   // ── Consoles, controles e jogos ──
   { id: "console", nome: "Console", categoria: "Consoles e jogos", icone: "🎮",
     campos: [campo("modelo", "Modelo", "PS4 Slim 1TB"), campo("serie", "Nº de série", "MB123456789"), campo("condicao", "Condição", "Revisado"), campo("codigo", "Código", "450100123")],
-    elementos: [faixa("{modelo}"), T("S/N {serie}", 1, 5.8, 28, 3.2, { fonte: 2.6, mono: true }), C("{codigo}", 1.5, 9.3, 27, 6), T("{codigo} · {condicao}", 1, 15.7, 28, 3.8, { fonte: 2.8 })] },
+    elementos: [faixa("{modelo}"), T("S/N {serie}", 1, 5.8, 28, 3.2, { fonte: 2.6, mono: true }), C("{codigo}", 1.5, 9.3, 27, 6), T("{codigo} · {condicao} · {data}", 1, 15.7, 28, 3.8, { fonte: 2.8 })] },
   { id: "controle", nome: "Controle", categoria: "Consoles e jogos", icone: "🕹️",
     campos: [campo("modelo", "Modelo", "DualShock 4"), campo("cor", "Cor", "Preto"), campo("placa", "Placa", "JDM-040"), campo("codigo", "Código", "450100456")],
     elementos: [faixa("{modelo}"), T("{cor} · {placa}", 1, 5.8, 28, 3.4, { fonte: 2.8 }), ...codigoComTexto(9.6, 6)] },
@@ -82,7 +82,7 @@ const MODELOS = [
   // ── Geral ──
   { id: "so-codigo", nome: "Só código de barras", categoria: "Geral", icone: "▥",
     campos: [campo("codigo", "Código", "7891234567895")],
-    elementos: [C("{codigo}", 1.5, 1.5, 27, 12), T("{codigo}", 1, 14, 28, 5, { fonte: 3.4, mono: true })] },
+    elementos: [C("{codigo}", 1.5, 1.5, 27, 12), T("{codigo} · {data}", 1, 14, 28, 5, { fonte: 3.4, mono: true })] },
   { id: "qr-texto", nome: "QR code + texto", categoria: "Geral", icone: "🔳",
     campos: [campo("link", "Conteúdo do QR", "https://playgorila.com"), campo("titulo", "Texto", "Manual do produto")],
     elementos: [Q("{link}", 1, 1.5, 17), T("{titulo}", 19, 1.5, 10, 17, { fonte: 3 })] },
