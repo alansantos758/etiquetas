@@ -57,7 +57,7 @@
 </main>
 
 <script>
-/* ── dados vindos do app: #d=<JSON em base64url> {w, h, etiquetas:[{codigo, nome, plataforma, sintomas, placa}]} ── */
+/* ── dados vindos do app: #d=<JSON em base64url> {w, h, etiquetas:[{codigo, nome, plataforma, sintomas, placa, destino}]} ── */
 var DADOS = null; // lido logo abaixo, depois de ROLOS
 var PX_MM = 8; // 203 dpi
 var LARGURA_MAX_MM = 48; // a B1 imprime no máximo 48 mm (384 pontos): rolo de 50 mm usa 48 de área útil
@@ -89,7 +89,7 @@ function trocarRolo(v) {
 function normalizar(d) {
   var t = tamanho(d);
   return { w: t.w, h: t.h, original: { w: Number(d.w) || 30, h: Number(d.h) || 20 }, etiquetas: (d.etiquetas || []).map(function (e) {
-    return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || ''), placa: String(e.placa || '') };
+    return { tipo: String(e.tipo || 'item'), num: e.n == null ? '' : String(e.n), codigo: String(e.codigo || ''), nome: String(e.nome || ''), plataforma: String(e.plataforma || ''), sintomas: String(e.sintomas || ''), placa: String(e.placa || ''), destino: String(e.destino || '') };
   }) };
 }
 
@@ -133,11 +133,13 @@ function desenhar(cv, e, larguraMm, alturaMm) {
   if (cod) { ctx.drawImage(cod, Math.round((W - cod.width) / 2), y + 2); y += cod.height + 4; }
   var tCod = Math.round(H * (compacta ? 0.11 : 0.115));
   y = linhaCodigoEData(ctx, e, W, m, y, tCod);
-  // placa do controle lida no teste (ex.: JDM-040), pedido de 15/12/2026
-  if (e.placa) {
-    var tP = Math.round(H * (compacta ? 0.1 : 0.1));
-    ctx.font = 'bold ' + tP + 'px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('Placa ' + e.placa, W / 2, y); ctx.textAlign = 'left'; y += Math.round(tP * 1.15);
+  // estoque de destino na compra (pedido de 23/12/2026) e placa do controle lida no teste (ex.: JDM-040, pedido de 15/12/2026),
+  // numa linha só abaixo do código; a fonte diminui até caber (no mínimo 70%), senão corta
+  var extra = [e.destino ? e.destino.toUpperCase() : '', e.placa ? 'Placa ' + e.placa : ''].filter(Boolean).join(' · ');
+  if (extra) {
+    var tP = Math.round(H * 0.1), minP = Math.round(tP * 0.7);
+    for (ctx.font = 'bold ' + tP + 'px Arial'; tP > minP && ctx.measureText(extra).width > W - 2 * m; ctx.font = 'bold ' + tP + 'px Arial') tP--;
+    ctx.textAlign = 'center'; ctx.fillText(cortar(ctx, extra, W - 2 * m), W / 2, y); ctx.textAlign = 'left'; y += Math.round(tP * 1.15);
   }
   if (e.sintomas) {
     var tS = Math.round(H * (compacta ? 0.085 : 0.09));
